@@ -1,0 +1,14 @@
+{
+  "name": "KenChanTools.Checker.Core",
+  "rootNamespace": "KenChanTools.Checker",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

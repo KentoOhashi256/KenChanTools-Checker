@@ -1,0 +1,13 @@
+{
+  "name": "com.kenchantools.checker",
+  "version": "0.1.0",
+  "displayName": "KenChanTools Checker",
+  "description": "ゲームを動かさずに確かめるチェック（EditMode テスト・参照切れ・シーン一覧・コードの規則）を、Editor のボタン・AI のコマンド・Gitea の PR から同じ形で回す。",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.test-framework": "1.4.6"
+  },
+  "author": {
+    "name": "KenChanTools"
+  }
+}

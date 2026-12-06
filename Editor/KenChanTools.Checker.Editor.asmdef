@@ -1,0 +1,18 @@
+{
+  "name": "KenChanTools.Checker.Editor",
+  "rootNamespace": "KenChanTools.Checker",
+  "references": [
+    "KenChanTools.Checker.Core",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
