@@ -33,7 +33,8 @@ namespace KenChanTools.Checker
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllText(Path.Combine(Dir, AliveFile), DateTime.UtcNow.ToString("o"));
+                // 外のスクリプト（sh）が比べやすいよう、1970年からの秒で書く
+                File.WriteAllText(Path.Combine(Dir, AliveFile), DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
                 var requestPath = Path.Combine(Dir, RequestFile);
                 if (!File.Exists(requestPath)) return;
                 var lines = File.ReadAllLines(requestPath);

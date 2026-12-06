@@ -49,6 +49,12 @@ namespace KenChanTools.Checker
                     report.results.Add(CheckResult.Create(check.Id, check.Name, CheckStatus.Skipped, "回していない（設定で外した）"));
                     continue;
                 }
+                // コンパイルエラーがあると、ほかのチェックは古いコードで回ってしまう。コードの規則だけが場所を知らせる
+                if (check.Id != CodeRulesCheck.CheckId && UnityEditor.EditorUtility.scriptCompilationFailed)
+                {
+                    report.results.Add(CheckResult.Create(check.Id, check.Name, CheckStatus.CouldNotRun, "動かせなかった（コンパイルエラー）"));
+                    continue;
+                }
                 var position = toRun.IndexOf(check.Id) + 1;
                 var inner = context.ReportProgress;
                 var stepContext = new CheckContext

@@ -1,10 +1,11 @@
 #!/bin/sh
 # 完了の条件 A で使う「わざと壊した見本のプロジェクト」を作る。
-#   sh make-fixture.sh <作る場所> [broken|clean|compile-error|no-tests]
+#   sh make-fixture.sh <作る場所> [broken|clean|compile-error|no-tests|hang]
 # broken        : 落ちるテスト・消えたスクリプト・切れた参照・無いシーンと重なったシーン・使ってはいけない命令
 # clean         : 上を全部直した物（4つとも ✓ になるはず）
 # compile-error : broken にコンパイルエラーを足した物
 # no-tests      : clean からテストを抜いた物（EditMode が「✓ テストなし」になるはず）
+# hang          : clean に終わらないテストを足した物（AI 用のコマンドの時間切れを確かめる）
 # 環境変数 UNITY_EDITOR に Unity の本体を渡せる。無ければ Unity Hub の決まった場所から探す。
 set -eu
 DEST="$1"
@@ -65,6 +66,7 @@ case "$VARIANT" in
   broken) ;;
   clean) fix_all ;;
   no-tests) fix_all; rm -rf "$DEST/Assets/Tests" "$DEST/Assets/Tests.meta" ;;
+  hang) fix_all; cp "$HERE/files/HangTests.cs" "$DEST/Assets/Tests/EditMode/" ;;
   compile-error) printf 'public class Broken { void M() { int x = "s"; } }\n' > "$DEST/Assets/Scripts/Broken.cs" ;;
   *) echo "知らない種類: $VARIANT" >&2; exit 2 ;;
 esac

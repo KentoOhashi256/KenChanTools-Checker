@@ -340,11 +340,41 @@ namespace KenChanTools.Checker
 
         void DrawSetupTab()
         {
+            switch (AiCommand.Check())
+            {
+                case AiCommand.State.NotWritten:
+                    SetupRow("AI 用のコマンド", "書き出す", "まだ", Gray, WriteAiCommand);
+                    break;
+                case AiCommand.State.Old:
+                    SetupRow("AI 用のコマンド", "書き直す", "古い。書き直してください", Orange, WriteAiCommand);
+                    break;
+                default:
+                    SetupRow("AI 用のコマンド", "AI に伝える文をコピー", "書き出した", Green, () =>
+                    {
+                        EditorGUIUtility.systemCopyBuffer = AiCommand.TextForAi;
+                        ShowNotification(new GUIContent("コピーしました。AI への指示（CLAUDE.md など）に貼ってください"));
+                    });
+                    break;
+            }
+
             var listPath = ProjectPaths.Abs(BannedApiList.RelativePath);
             var count = File.Exists(listPath) ? BannedApiList.Parse(File.ReadAllLines(listPath)).Count : 0;
             SetupRow("使ってはいけない命令", "一覧を開く", count + "件", Gray, OpenBannedList);
             EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("一覧は ProjectSettings/KenChanToolsChecker/BannedApi.txt です。書き出した物と設定は、プロジェクトにコミットしてください。", help);
+            EditorGUILayout.LabelField("AI 用のコマンドは " + AiCommand.RelativePath + "、使ってはいけない命令の一覧は " + BannedApiList.RelativePath + " です。どちらもプロジェクトにコミットしてください。", help);
+        }
+
+        void WriteAiCommand()
+        {
+            try
+            {
+                AiCommand.Write();
+                ShowNotification(new GUIContent("書き出しました: " + AiCommand.RelativePath));
+            }
+            catch (Exception e)
+            {
+                EditorUtility.DisplayDialog("KenChanTools Checker", "書き出せませんでした。\n" + e.Message, "閉じる");
+            }
         }
 
         static void SetupRow(string label, string button, string status, Color statusColor, Action onClick)
@@ -353,7 +383,7 @@ namespace KenChanTools.Checker
             using (new EditorGUILayout.HorizontalScope(GUILayout.Height(34)))
             {
                 GUILayout.Label(label, EditorStyles.label, GUILayout.Width(170), GUILayout.Height(30));
-                if (GUILayout.Button(button, GUILayout.Width(130), GUILayout.Height(24))) onClick();
+                if (GUILayout.Button(button, GUILayout.Width(170), GUILayout.Height(24))) onClick();
                 GUILayout.Space(12);
                 GUILayout.Label(status, new GUIStyle(EditorStyles.label) { normal = { textColor = statusColor } }, GUILayout.Height(30));
             }
