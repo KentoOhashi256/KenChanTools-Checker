@@ -99,7 +99,8 @@ namespace KenChanTools.Checker
                     var old = GUI.backgroundColor;
                     GUI.backgroundColor = Accent;
                     var label = running ? "回している…" + progress : "チェックする";
-                    if (GUILayout.Button(label, bigButton, GUILayout.MinWidth(160), GUILayout.ExpandWidth(running))) StartRun();
+                    // ダイアログと保存は、画面を描いている途中ではなく、描き終わった後に行う
+                    if (GUILayout.Button(label, bigButton, GUILayout.MinWidth(160), GUILayout.ExpandWidth(running))) EditorApplication.delayCall += StartRun;
                     GUI.backgroundColor = old;
                 }
                 if (!running && report != null)
@@ -199,6 +200,7 @@ namespace KenChanTools.Checker
 
         void StartRun()
         {
+            if (CheckRunner.IsRunning || EditorApplication.isCompiling || EditorApplication.isPlaying) return;
             if (!SaveScenesFirst()) return;
             AssetDatabase.SaveAssets();
             progress = "";
