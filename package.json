@@ -8,6 +8,10 @@
     "com.unity.test-framework": "1.4.6"
   },
   "author": {
-    "name": "KenChanTools"
-  }
+    "name": "KentoOhashi256",
+    "url": "https://github.com/KentoOhashi256"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/KentoOhashi256/KenChanTools-Checker#readme",
+  "licensesUrl": "https://github.com/KentoOhashi256/KenChanTools-Checker/blob/main/LICENSE.md"
 }
