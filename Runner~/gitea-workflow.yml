@@ -3,7 +3,8 @@
 # 動かすには、ラベル kenchantools-checker の受け口（act_runner）が要る。建て方はパッケージの Documentation~/gitea-runner.md。
 # 注意: PR のコードが受け口の機械で動きます。信用できるリポジトリにだけ使ってください。
 # kenchantools-checker-gitea: 1
-name: KenChanTools Checker
+# Gitea は、この仕事にも「Checker の仕事 / 受け口で回す (pull_request)」の印を付ける。チェックの合否は「Checker / …」の4つの印で見る
+name: Checker の仕事
 
 on:
   pull_request:
@@ -12,6 +13,7 @@ on:
 
 jobs:
   check:
+    name: 受け口で回す
     runs-on: kenchantools-checker
     steps:
       - name: Checker

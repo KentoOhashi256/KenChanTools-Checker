@@ -93,8 +93,12 @@ namespace KenChanTools.Checker
         {
             var contents = EditorApplication.applicationContentsPath;
             var exe = Application.platform == RuntimePlatform.WindowsEditor ? "dotnet.exe" : "dotnet";
-            var dotnet = Path.Combine(contents, "NetCoreRuntime", exe);
-            var csc = Path.Combine(contents, "DotNetSdkRoslyn", "csc.dll");
+            // Windows は Editor/Data のすぐ下、Mac は Unity.app/Contents/Resources/Scripting の下にある
+            var root = contents;
+            var mac = Path.Combine(contents, "Resources", "Scripting");
+            if (!File.Exists(Path.Combine(root, "NetCoreRuntime", exe)) && File.Exists(Path.Combine(mac, "NetCoreRuntime", exe))) root = mac;
+            var dotnet = Path.Combine(root, "NetCoreRuntime", exe);
+            var csc = Path.Combine(root, "DotNetSdkRoslyn", "csc.dll");
             if (!File.Exists(dotnet)) throw new FileNotFoundException("Unity の中に dotnet が見つからない: " + dotnet);
             if (!File.Exists(csc)) throw new FileNotFoundException("Unity の中に csc.dll が見つからない: " + csc);
             return (dotnet, csc);
@@ -111,7 +115,10 @@ namespace KenChanTools.Checker
             var additional = Path.Combine(work, "Project.UnityAdditionalFile.txt");
             File.WriteAllText(additional, root);
             var analyzer = Path.Combine(ProjectPaths.PackageRoot, AnalyzerFile);
+            // Windows は Editor/Data/Tools の下、Mac は Unity.app/Contents/Resources の下にある
             var generatorsDir = Path.Combine(EditorApplication.applicationContentsPath, "Tools", "BuildPipeline", "Unity.SourceGenerators");
+            var macGenerators = Path.Combine(EditorApplication.applicationContentsPath, "Resources", "BuildPipeline", "Unity.SourceGenerators");
+            if (!Directory.Exists(generatorsDir) && Directory.Exists(macGenerators)) generatorsDir = macGenerators;
             var generators = Directory.Exists(generatorsDir) ? Directory.GetFiles(generatorsDir, "*.dll") : new string[0];
 
             var jobs = new List<Job>();
