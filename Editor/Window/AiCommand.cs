@@ -17,20 +17,28 @@ namespace KenChanTools.Checker
         static readonly Regex VersionLine = new Regex(@"kenchantools-checker-launcher:\s*(\d+)");
 
         static string TemplatePath => Path.Combine(ProjectPaths.PackageRoot, "Runner~", "launcher.sh");
-        static string TargetPath => ProjectPaths.Abs(RelativePath);
-
         public static State Check()
         {
-            if (!File.Exists(TargetPath)) return State.NotWritten;
-            return VersionOf(TargetPath) >= VersionOf(TemplatePath) ? State.Current : State.Old;
+            if (!File.Exists(ProjectPaths.Abs(RelativePath))) return State.NotWritten;
+            return LauncherIsCurrent(RelativePath) ? State.Current : State.Old;
         }
 
-        public static void Write()
+        public static void Write() => WriteLauncher(RelativePath);
+
+        /// <summary>入口（check.sh・gitea.sh）を書き出す。中身は同じで、名前で呼ぶ本体が決まる。</summary>
+        public static void WriteLauncher(string relativePath)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(TargetPath));
-            File.Copy(TemplatePath, TargetPath, true);
+            var target = ProjectPaths.Abs(relativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.WriteAllText(target, File.ReadAllText(TemplatePath).Replace("\r\n", "\n"));
             // Windows の git が改行を CRLF に替えると sh で動かないので、LF のままにさせる
-            File.WriteAllText(Path.Combine(Path.GetDirectoryName(TargetPath), ".gitattributes"), "*.sh text eol=lf\n");
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(target), ".gitattributes"), "*.sh text eol=lf\n");
+        }
+
+        public static bool LauncherIsCurrent(string relativePath)
+        {
+            var target = ProjectPaths.Abs(relativePath);
+            return File.Exists(target) && VersionOf(target) >= VersionOf(TemplatePath);
         }
 
         static int VersionOf(string path)

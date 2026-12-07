@@ -5,6 +5,7 @@ for a in "$@"; do
   case "$prev" in -logFile) LOG="$a" ;; -projectPath) PROJECT="$a" ;; esac
   prev="$a"
 done
+[ "$LOG" = "-" ] && LOG=/dev/stdout
 echo "fake-unity $*" > "$LOG"
 count() { n=$(cat "$FAKE_STATE" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$FAKE_STATE"; echo "$n"; }
 write_result() {
@@ -29,5 +30,9 @@ EOF
     write_result; exit 1 ;;
   hang) echo $$ > "$FAKE_PIDFILE"; sleep 60; exit 0 ;;
   noresult) exit 0 ;;
+  install) # git の URL で入れたパッケージを、1度開いたときに Library/PackageCache に置く
+    c="$PROJECT/Library/PackageCache/com.kenchantools.checker@9z9z9z/Runner~"
+    if [ ! -d "$c" ]; then mkdir -p "$c"; cp "$FAKE_INSTALL_FROM" "$c/check.sh"; exit 0; fi
+    write_result; exit 1 ;;
   fail-if-called) echo "fake-unity が呼ばれた（呼ばれてはいけない）" >&2; exit 3 ;;
 esac

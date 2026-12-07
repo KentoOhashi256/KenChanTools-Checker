@@ -1,7 +1,7 @@
 #!/bin/sh
 # KenChanTools Checker の本体（AI 用のコマンド）。
 # ふだんは、プロジェクトに書き出した Tools/KenChanToolsChecker/check.sh から呼ばれる。直に呼んでもよい:
-#   sh <パッケージ>/Runner~/check.sh --project <Unity のプロジェクト> [--trigger ai] [--branch 名前] [--timeout 秒]
+#   sh <パッケージ>/Runner~/check.sh --project <Unity のプロジェクト> [--trigger ai] [--branch 名前] [--timeout 秒] [--settings ファイル]
 # 終わりの番号: 0 = 回したチェックが全部通った / 1 = 落ちた物がある / 2 = 動かせなかった物がある
 # Editor が開いていれば、Editor に頼んで回す。閉じていれば、画面なしで Unity を起動して回す。
 # 結果は <プロジェクト>/Logs/KenChanToolsChecker/result.txt（短い文）と result.json（詳しい形）。
@@ -17,6 +17,7 @@ TRIGGER="ai"
 BRANCH=""
 BRANCH_GIVEN=0
 TIMEOUT="${KCT_TIMEOUT:-900}"
+SETTINGS=""   # 「いつ回すか」の設定ファイル。PR ではマージ先の物を渡す。無ければプロジェクトの物
 ALIVE_SECONDS="${KCT_ALIVE_SECONDS:-30}"   # Editor が開いているとみなす、「生きている」の印の新しさ
 GONE_SECONDS="${KCT_GONE_SECONDS:-120}"    # 頼んだ後、印がこれだけ止まったら Editor が閉じたとみなす
 
@@ -27,6 +28,7 @@ while [ $# -gt 0 ]; do
     --trigger) need_value "$@"; TRIGGER="$2"; shift 2 ;;
     --branch) need_value "$@"; BRANCH="$2"; BRANCH_GIVEN=1; shift 2 ;;
     --timeout) need_value "$@"; TIMEOUT="$2"; shift 2 ;;
+    --settings) need_value "$@"; SETTINGS="$2"; shift 2 ;;
     -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
     *) echo "知らない引数: $1（--help で使い方）" >&2; exit 2 ;;
   esac
@@ -229,9 +231,15 @@ kill_tree() {
 # 戻り値: Unity の終わりの番号。時間切れは 124
 run_unity_once() {
   rm -f "$RESULT_JSON" "$UNITY_LOG"
-  "$UNITY" -batchmode -nographics -projectPath "$(native "$PROJECT")" \
-    -executeMethod KenChanTools.Checker.BatchEntry.Run -kctTrigger "$TRIGGER" -kctBranch "$BRANCH" \
-    -logFile "$(native "$UNITY_LOG")" >/dev/null 2>&1 &
+  if [ -n "$SETTINGS" ]; then
+    "$UNITY" -batchmode -nographics -projectPath "$(native "$PROJECT")" \
+      -executeMethod KenChanTools.Checker.BatchEntry.Run -kctTrigger "$TRIGGER" -kctBranch "$BRANCH" \
+      -kctSettings "$(native "$SETTINGS")" -logFile "$(native "$UNITY_LOG")" >/dev/null 2>&1 &
+  else
+    "$UNITY" -batchmode -nographics -projectPath "$(native "$PROJECT")" \
+      -executeMethod KenChanTools.Checker.BatchEntry.Run -kctTrigger "$TRIGGER" -kctBranch "$BRANCH" \
+      -logFile "$(native "$UNITY_LOG")" >/dev/null 2>&1 &
+  fi
   pid=$!
   waited=0
   while kill -0 "$pid" 2>/dev/null; do

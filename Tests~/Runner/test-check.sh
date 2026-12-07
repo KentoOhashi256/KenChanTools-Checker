@@ -36,6 +36,9 @@ FAKE_MODE=ok sh "$CHECK" --project "$P" --branch main >"$WORK/out.txt" 2>&1; c=$
 expect_code "結果の番号をそのまま返す" "$c" 1
 expect_in "結果の文を出す" "偽物の結果" "$WORK/out.txt"
 expect_in "ブランチを Unity に渡す" "-kctBranch main" "$(R unity.log)"
+FAKE_MODE=ok sh "$CHECK" --project "$P" --trigger pr --branch develop --settings "$P/base.json" >/dev/null 2>&1
+expect_in "設定のファイルを Unity に渡す" "-kctSettings" "$(R unity.log)"
+expect_in "きっかけを Unity に渡す" "-kctTrigger pr" "$(R unity.log)"
 
 echo "■ 画面なし: コンパイルエラー"
 new_project compile
@@ -142,9 +145,12 @@ cp "$CHECK" "$P/Library/PackageCache/com.kenchantools.checker@1a2b3c/Runner~/che
 FAKE_MODE=ok sh "$P/Tools/KenChanToolsChecker/check.sh" >/dev/null 2>&1; c=$?
 expect_code "git で入れた物（Library/PackageCache）" "$c" 1
 rm -rf "$P/Library"
-sh "$P/Tools/KenChanToolsChecker/check.sh" >"$WORK/out.txt" 2>&1; c=$?
+FAKE_MODE=noresult sh "$P/Tools/KenChanToolsChecker/check.sh" >"$WORK/out.txt" 2>&1; c=$?
 expect_code "中身がまだ無い" "$c" 2
 expect_in "Unity で1度開くように言う" "Unity でこのプロジェクトを1度開いてから" "$WORK/out.txt"
+FAKE_MODE=install FAKE_INSTALL_FROM="$CHECK" sh "$P/Tools/KenChanToolsChecker/check.sh" >"$WORK/out.txt" 2>&1; c=$?
+expect_code "中身が無ければ Unity で1度開いて、置かれた本体で回す" "$c" 1
+expect_in "1度開くと言う" "画面なしで1度開く" "$WORK/out.txt"
 
 rm -rf "$WORK"
 echo

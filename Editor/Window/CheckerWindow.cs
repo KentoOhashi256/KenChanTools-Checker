@@ -357,11 +357,45 @@ namespace KenChanTools.Checker
                     break;
             }
 
+            switch (GiteaWorkflow.Check())
+            {
+                case GiteaWorkflow.State.NoRepository:
+                    SetupRow("Gitea の自動処理", "書き出す", "git のリポジトリの中ではない", Gray, WriteGiteaWorkflow);
+                    break;
+                case GiteaWorkflow.State.NotWritten:
+                    SetupRow("Gitea の自動処理", "書き出す", "まだ（使うときだけ）", Gray, WriteGiteaWorkflow);
+                    break;
+                case GiteaWorkflow.State.Old:
+                    SetupRow("Gitea の自動処理", "書き直す", "古い。書き直してください", Orange, WriteGiteaWorkflow);
+                    break;
+                default:
+                    SetupRow("Gitea の自動処理", "受け口の建て方を開く", "書き出した", Green, () => EditorUtility.OpenWithDefaultApp(GiteaWorkflow.GuidePath));
+                    break;
+            }
+
             var listPath = ProjectPaths.Abs(BannedApiList.RelativePath);
             var count = File.Exists(listPath) ? BannedApiList.Parse(File.ReadAllLines(listPath)).Count : 0;
             SetupRow("使ってはいけない命令", "一覧を開く", count + "件", Gray, OpenBannedList);
             EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("AI 用のコマンドは " + AiCommand.RelativePath + "、使ってはいけない命令の一覧は " + BannedApiList.RelativePath + " です。どちらもプロジェクトにコミットしてください。", help);
+            EditorGUILayout.LabelField("書き出した物（" + AiCommand.RelativePath + "・" + GiteaWorkflow.LauncherRelativePath + "・" + GiteaWorkflow.WorkflowRelativePath + "）と、使ってはいけない命令の一覧（" + BannedApiList.RelativePath + "）は、コミットしてください。", help);
+        }
+
+        void WriteGiteaWorkflow()
+        {
+            if (GiteaWorkflow.Check() == GiteaWorkflow.State.NoRepository)
+            {
+                EditorUtility.DisplayDialog("KenChanTools Checker", "このプロジェクトは git のリポジトリの中にありません。リポジトリに入れてから書き出してください。", "閉じる");
+                return;
+            }
+            try
+            {
+                GiteaWorkflow.Write();
+                ShowNotification(new GUIContent("書き出しました。コミットして push すると、PR で回ります"));
+            }
+            catch (Exception e)
+            {
+                EditorUtility.DisplayDialog("KenChanTools Checker", "書き出せませんでした。\n" + e.Message, "閉じる");
+            }
         }
 
         void WriteAiCommand()
